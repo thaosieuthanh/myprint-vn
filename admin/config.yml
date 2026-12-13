@@ -1,0 +1,69 @@
+backend:
+  name: github
+  repo: ten-tai-khoan-github/myprint-vn
+  branch: main
+
+media_folder: "assets/images/uploads"
+public_folder: "/assets/images/uploads"
+
+collections:
+  - name: "settings"
+    label: "Cài đặt chung & Liên hệ"
+    files:
+      - label: "Thông tin doanh nghiệp & Banner"
+        name: "general"
+        file: "data/settings.json"
+        fields:
+          - { label: "Tên công ty", name: "company_name", widget: "string", default: "CÔNG TY TNHH MYPRINT VIỆT NAM" }
+          - { label: "Logo website", name: "logo", widget: "image", default: "/assets/images/logo-myprint.png" }
+          - { label: "Giá khởi điểm trên Banner", name: "banner_price", widget: "string", default: "600.000đ/tháng" }
+          - { label: "Tiêu đề Banner chính", name: "hero_title", widget: "string", default: "CHO THUÊ MÁY PHOTOCOPY CHUYÊN NGHIỆP" }
+          - { label: "Mô tả phụ Banner", name: "hero_subtitle", widget: "string", default: "Không tốn chi phí đầu tư ban đầu • Miễn phí mực & vật tư • Kỹ thuật hỗ trợ nhanh chóng" }
+          - { label: "Hotline / Zalo", name: "hotline", widget: "string", default: "0922672828" }
+          - { label: "Email liên hệ", name: "email", widget: "string", default: "lienhe@myprint.vn" }
+          - { label: "Địa chỉ", name: "address", widget: "string", default: "Số 36, ngõ 19 Trần Quang Diệu, phường Ô Chợ Dừa, Thành phố Hà Nội, Việt Nam" }
+
+  - name: "machines"
+    label: "Danh sách Máy cho thuê"
+    folder: "data/machines"
+    create: true
+    slug: "{{slug}}"
+    extension: "json"
+    format: "json"
+    fields:
+      - { label: "Tên dòng máy", name: "title", widget: "string" }
+      - { label: "Hình ảnh máy", name: "image", widget: "image", required: false }
+      - { label: "Nhãn giá hiển thị", name: "price_label", widget: "string", default: "Liên hệ để có giá tốt nhất" }
+      - { label: "Chữ trên nút bấm", name: "cta_text", widget: "string", default: "Liên hệ" }
+      - { label: "Phân loại", name: "category", widget: "select", options: ["In trắng đen", "In màu", "Khổ A3/A4", "Tốc độ cao"], default: "In trắng đen" }
+      - { label: "Thông số tóm tắt", name: "specs", widget: "list", field: { label: "Thông số", name: "item", widget: "string" }, required: false }
+      - { label: "Hiển thị trên web", name: "published", widget: "boolean", default: true }
+
+  - name: "packages"
+    label: "Các Gói thuê máy"
+    folder: "data/packages"
+    create: true
+    slug: "{{slug}}"
+    extension: "json"
+    format: "json"
+    fields:
+      - { label: "Tên gói thuê", name: "title", widget: "string" }
+      - { label: "Nhãn giá hiển thị", name: "price_label", widget: "string", default: "Liên hệ để có giá tốt nhất" }
+      - { label: "Quyền lợi / Định mức", name: "features", widget: "list", field: { label: "Quyền lợi", name: "item", widget: "string" }, required: false }
+      - { label: "Gói nổi bật", name: "featured", widget: "boolean", default: false }
+      - { label: "Hiển thị trên web", name: "published", widget: "boolean", default: true }
+
+  - name: "videos"
+    label: "Hướng dẫn sửa chữa (YouTube)"
+    folder: "data/videos"
+    create: true
+    slug: "{{slug}}"
+    extension: "json"
+    format: "json"
+    fields:
+      - { label: "Tiêu đề hướng dẫn", name: "title", widget: "string" }
+      - { label: "Link video YouTube", name: "youtube_url", widget: "string" }
+      - { label: "Danh mục", name: "category", widget: "select", options: ["Xử lý kẹt giấy", "Cài đặt Scan & In", "Lỗi mã SC", "Thay mực & Vệ sinh", "Mẹo sử dụng"] }
+      - { label: "Dòng máy áp dụng", name: "models", widget: "string", default: "Ricoh / Đa dòng máy" }
+      - { label: "Các bước tóm tắt", name: "steps", widget: "list", field: { label: "Bước", name: "step", widget: "string" }, required: false }
+      - { label: "Hiển thị trên web", name: "published", widget: "boolean", default: true }
