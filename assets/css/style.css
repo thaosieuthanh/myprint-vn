@@ -626,4 +626,81 @@ img {
   .footer-right {
     text-align: left;
   }
+}  
+/* === Tối ưu lưới thẻ máy cho thuê, gói thuê, video & khung ảnh === */
+#machines-list,
+#packages-list,
+#videos-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 22px;
+  align-items: stretch;
+  width: 100%;
+}
+
+#machines-list .card,
+#packages-list .card,
+#videos-list .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.card-img {
+  display: block;
+  width: 100%;
+  height: 210px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  background-color: var(--bg-alt, #f4f7fb);
+  border: 1px solid var(--border, #dce4ee);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.video-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--navy-dark, #091626);
+}
+
+.video-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: auto;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 28px 18px;
+  background: var(--bg-alt, #f4f7fb);
+  border: 1px dashed var(--border, #dce4ee);
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  #machines-list,
+  #packages-list,
+  #videos-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card-img {
+    height: 190px;
+  }
 }
