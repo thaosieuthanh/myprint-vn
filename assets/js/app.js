@@ -6,12 +6,13 @@
   const contactForm = document.getElementById("popup-contact-form");
   const formFeedback = document.getElementById("form-feedback");
 
-  // Mở popup form liên hệ tại chỗ và tự điền sẵn dòng máy / gói thuê
+  const GITHUB_OWNER = "thaosieuthanh";
+  const GITHUB_REPO = "myprint-vn";
+  const GITHUB_BRANCH = "main";
+
   function openContactModal(interestLabel = "") {
     if (!modal) return;
-    if (interestInput) {
-      interestInput.value = interestLabel;
-    }
+    if (interestInput) interestInput.value = interestLabel;
     if (formFeedback) {
       formFeedback.hidden = true;
       formFeedback.textContent = "";
@@ -37,21 +38,16 @@
     }
   });
 
-  if (closeModalBtn) {
-    closeModalBtn.addEventListener("click", closeContactModal);
-  }
-
+  if (closeModalBtn) closeModalBtn.addEventListener("click", closeContactModal);
   if (modal) {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeContactModal();
     });
   }
-
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeContactModal();
   });
 
-  // Gửi form báo giá / liên hệ
   if (contactForm) {
     contactForm.addEventListener("submit", async (e) => {
       const actionUrl = contactForm.getAttribute("action") || "";
@@ -92,7 +88,6 @@
     });
   }
 
-  // Tách YouTube Video ID từ nhiều định dạng link
   function extractYouTubeId(url = "") {
     const match = url.match(
       /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
@@ -100,10 +95,54 @@
     return match ? match[1] : "";
   }
 
-  // Tải cài đặt chung từ data/settings.json
+  // Lấy danh sách file .json trong thư mục data/<folder> qua GitHub API (dự phòng đọc index.json)
+  async function listFolderJsonFiles(folderName) {
+    try {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/data/${folderName}?ref=${GITHUB_BRANCH}`;
+      const res = await fetch(apiUrl, { cache: "no-store" });
+      if (res.ok) {
+        const entries = await res.json();
+        if (Array.isArray(entries)) {
+          return entries
+            .filter((f) => f && f.type === "file" && f.name.endsWith(".json") && f.name !== "index.json")
+            .map((f) => f.name);
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const idxRes = await fetch(`/data/${folderName}/index.json`, { cache: "no-store" });
+      if (idxRes.ok) {
+        const idxData = await idxRes.json();
+        if (Array.isArray(idxData)) {
+          return idxData.filter((name) => typeof name === "string" && name !== "index.json");
+        }
+      }
+    } catch (_) {}
+
+    return [];
+  }
+
+  async function fetchCollectionItems(folderName) {
+    const files = await listFolderJsonFiles(folderName);
+    const items = [];
+    for (const file of files) {
+      try {
+        const r = await fetch(`/data/${folderName}/${file}?t=${Date.now()}`, { cache: "no-store" });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && typeof data === "object" && data.published !== false) {
+            items.push(data);
+          }
+        }
+      } catch (_) {}
+    }
+    return items;
+  }
+
   async function loadSettings() {
     try {
-      const res = await fetch("/data/settings.json", { cache: "no-store" });
+      const res = await fetch(`/data/settings.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const s = await res.json();
 
@@ -159,112 +198,71 @@
     } catch (_) {}
   }
 
-  // Render Danh sách máy cho thuê (trống ban đầu, tự thêm từ Decap CMS)
   async function loadMachines() {
     const container = document.getElementById("machines-list");
     if (!container) return;
 
-    try {
-      const idxRes = await fetch("/data/machines/index.json", { cache: "no-store" });
-      if (!idxRes.ok) throw new Error("No index");
-      const files = await idxRes.json();
-      const items = [];
-
-      for (const file of files) {
-        const r = await fetch(`/data/machines/${file}`, { cache: "no-store" });
-        if (r.ok) {
-          const data = await r.json();
-          if (data.published !== false) items.push(data);
-        }
-      }
-
-      if (!items.length) {
-        container.innerHTML = `<div class="empty-state">
-          <p>Danh sách máy cho thuê đang được cập nhật trên hệ thống quản trị.</p>
-          <button type="button" class="btn btn-primary open-contact-modal" data-interest="Yêu cầu tư vấn dòng máy cho thuê">Liên hệ để có giá tốt nhất</button>
-        </div>`;
-        return;
-      }
-
-      container.innerHTML = items
-        .map((m) => {
-          const label = m.price_label || "Liên hệ để có giá tốt nhất";
-          const cta = m.cta_text || "Liên hệ";
-          const specsHtml = Array.isArray(m.specs)
-            ? `<ul class="card-list">${m.specs.map((x) => `<li>${x}</li>`).join("")}</ul>`
-            : "";
-          return `<article class="card">
-            <div>
-              ${m.image ? `<img class="card-img" src="${m.image}" alt="${m.title || ""}" />` : ""}
-              ${m.category ? `<span class="badge-cat" style="margin-top:12px;">${m.category}</span>` : ""}
-              <h3 class="card-title" style="margin-top:8px;">${m.title || ""}</h3>
-              <div class="price-contact-label" style="margin-top:6px;">${label}</div>
-              ${specsHtml}
-            </div>
-            <button type="button" class="btn btn-primary btn-block open-contact-modal" data-interest="Thuê máy: ${m.title || ""}">${cta}</button>
-          </article>`;
-        })
-        .join("");
-    } catch (_) {
+    const items = await fetchCollectionItems("machines");
+    if (!items.length) {
       container.innerHTML = `<div class="empty-state">
-        <p>Danh sách máy cho thuê đang sẵn sàng để bạn thêm mới trên quản trị.</p>
-        <button type="button" class="btn btn-primary open-contact-modal" data-interest="Liên hệ tư vấn thuê máy">Liên hệ để có giá tốt nhất</button>
+        <p>Danh sách máy cho thuê đang được cập nhật trên hệ thống quản trị.</p>
+        <button type="button" class="btn btn-primary open-contact-modal" data-interest="Yêu cầu tư vấn dòng máy cho thuê">Liên hệ để có giá tốt nhất</button>
       </div>`;
+      return;
     }
+
+    container.innerHTML = items
+      .map((m) => {
+        const label = m.price_label || "Liên hệ để có giá tốt nhất";
+        const cta = m.cta_text || "Liên hệ";
+        const specsHtml = Array.isArray(m.specs) && m.specs.length
+          ? `<ul class="card-list">${m.specs.map((x) => `<li>${x}</li>`).join("")}</ul>`
+          : "";
+        return `<article class="card">
+          <div>
+            ${m.image ? `<img class="card-img" src="${m.image}" alt="${m.title || ""}" />` : ""}
+            ${m.category ? `<span class="badge-cat" style="margin-top:12px;">${m.category}</span>` : ""}
+            <h3 class="card-title" style="margin-top:8px;">${m.title || ""}</h3>
+            <div class="price-contact-label" style="margin-top:6px;">${label}</div>
+            ${specsHtml}
+          </div>
+          <button type="button" class="btn btn-primary btn-block open-contact-modal" data-interest="Thuê máy: ${m.title || ""}">${cta}</button>
+        </article>`;
+      })
+      .join("");
   }
 
-  // Render Các gói thuê máy (trống ban đầu, tự thêm từ Decap CMS)
   async function loadPackages() {
     const container = document.getElementById("packages-list");
     if (!container) return;
 
-    try {
-      const idxRes = await fetch("/data/packages/index.json", { cache: "no-store" });
-      if (!idxRes.ok) throw new Error("No index");
-      const files = await idxRes.json();
-      const items = [];
-
-      for (const file of files) {
-        const r = await fetch(`/data/packages/${file}`, { cache: "no-store" });
-        if (r.ok) {
-          const data = await r.json();
-          if (data.published !== false) items.push(data);
-        }
-      }
-
-      if (!items.length) {
-        container.innerHTML = `<div class="empty-state">
-          <p>Các gói thuê máy đang được cập nhật trên hệ thống quản trị.</p>
-          <button type="button" class="btn btn-primary open-contact-modal" data-interest="Tư vấn gói thuê máy">Liên hệ để có giá tốt nhất</button>
-        </div>`;
-        return;
-      }
-
-      container.innerHTML = items
-        .map((p) => {
-          const label = p.price_label || "Liên hệ để có giá tốt nhất";
-          const featHtml = Array.isArray(p.features)
-            ? `<ul class="card-list">${p.features.map((x) => `<li>${x}</li>`).join("")}</ul>`
-            : "";
-          return `<article class="card ${p.featured ? "featured" : ""}">
-            <div>
-              <h3 class="card-title">${p.title || ""}</h3>
-              <div class="price-contact-label" style="margin:8px 0 10px;">${label}</div>
-              ${featHtml}
-            </div>
-            <button type="button" class="btn btn-primary btn-block open-contact-modal" data-interest="Gói thuê: ${p.title || ""}">Liên hệ</button>
-          </article>`;
-        })
-        .join("");
-    } catch (_) {
+    const items = await fetchCollectionItems("packages");
+    if (!items.length) {
       container.innerHTML = `<div class="empty-state">
-        <p>Các gói thuê máy đang sẵn sàng để bạn thêm mới trên quản trị.</p>
+        <p>Các gói thuê máy đang được cập nhật trên hệ thống quản trị.</p>
         <button type="button" class="btn btn-primary open-contact-modal" data-interest="Tư vấn gói thuê máy">Liên hệ để có giá tốt nhất</button>
       </div>`;
+      return;
     }
+
+    container.innerHTML = items
+      .map((p) => {
+        const label = p.price_label || "Liên hệ để có giá tốt nhất";
+        const featHtml = Array.isArray(p.features) && p.features.length
+          ? `<ul class="card-list">${p.features.map((x) => `<li>${x}</li>`).join("")}</ul>`
+          : "";
+        return `<article class="card ${p.featured ? "featured" : ""}">
+          <div>
+            <h3 class="card-title">${p.title || ""}</h3>
+            <div class="price-contact-label" style="margin:8px 0 10px;">${label}</div>
+            ${featHtml}
+          </div>
+          <button type="button" class="btn btn-primary btn-block open-contact-modal" data-interest="Gói thuê: ${p.title || ""}">Liên hệ</button>
+        </article>`;
+      })
+      .join("");
   }
 
-  // Render Video Hướng dẫn sửa chữa nhúng YouTube
   let allVideos = [];
   let activeCategory = "Tất cả";
   let searchQuery = "";
@@ -313,25 +311,7 @@
   }
 
   async function loadVideos() {
-    try {
-      const idxRes = await fetch("/data/videos/index.json", { cache: "no-store" });
-      if (!idxRes.ok) {
-        renderVideos();
-        return;
-      }
-      const files = await idxRes.json();
-      const loaded = [];
-      for (const file of files) {
-        const r = await fetch(`/data/videos/${file}`, { cache: "no-store" });
-        if (r.ok) {
-          const data = await r.json();
-          if (data.published !== false) loaded.push(data);
-        }
-      }
-      allVideos = loaded;
-    } catch (_) {
-      allVideos = [];
-    }
+    allVideos = await fetchCollectionItems("videos");
     renderVideos();
   }
 
