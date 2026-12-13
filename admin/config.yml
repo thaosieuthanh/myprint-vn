@@ -1,7 +1,9 @@
 backend:
   name: github
-  repo: ten-tai-khoan-github/myprint-vn
+  repo: thaosieuthanh/myprint-vn
   branch: main
+  base_url: https://myprint.vn
+  auth_endpoint: /auth
 
 media_folder: "assets/images/uploads"
 public_folder: "/assets/images/uploads"
