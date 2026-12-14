@@ -1,0 +1,18 @@
+{
+  "title": "RICOH MP 301",
+  "image": "/assets/images/uploads/mp301_pic_machine.jpg",
+  "price_label": "390.000 VNĐ/tháng",
+  "cta_text": "Liên hệ",
+  "category": "In trắng đen",
+  "specs": [
+    "Photo – In mạng – Scan màu",
+    "Tốc độ in/photo: 30 bản/phút",
+    "In/photo 2 mặt tự động",
+    "Khổ giấy Max A4",
+    "Độ phân giải bản in: đến 600 x 600 dpi",
+    "Scan đến Folder hoặc Email (type: PDF, TIFF, JPG)",
+    "Quản lý sử dụng theo User- password",
+    "Dòng máy để bàn, không có chân kê đi kèm"
+  ],
+  "published": true
+}
