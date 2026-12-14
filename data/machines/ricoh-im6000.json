@@ -1,11 +1,18 @@
 {
-  "title": "RICOH IM6000",
+  "title": "RICOH IM 4000",
   "image": "/assets/images/uploads/im4000-5000-6000_pic_machine.jpg",
   "price_label": "Liên hệ để có giá tốt nhất",
   "cta_text": "Liên hệ",
   "category": "In trắng đen",
   "specs": [
-    "Ricoh IM 6000 là dòng máy photocopy laser trắng đen thông minh thế hệ mới, đáp ứng hoàn hảo nhu cầu in ấn cường độ cao của doanh nghiệp hiện đại.  Sở hữu tốc độ ấn tượng 60 trang/phút, máy tích hợp trọn bộ tính năng In – Copy – Scan màu hai mặt tự động siêu tốc với độ phân giải sắc nét 1200 x 1200 dpi. Điểm nhấn của thiết bị là màn hình cảm ứng thông minh 10.1 inch hỗ trợ công nghệ Always Current Technology (tự động cập nhật tính năng mới), vận hành êm ái, bảo mật cao và tối ưu chi phí vận hành."
+    "Photo - In mạng - Scan màu",
+    "Tốc độ in/ photo: 40 bản/ phút",
+    "In/ photo 2 mặt tự động",
+    "Khổ giấy Max A3",
+    "Độ phân giải bản in: đến 1200 x 1200 dpi",
+    "Scan đến Folder hoặc Email (type: PDF, TIFF, JPG)",
+    "Quản lý sử dụng theo User- password",
+    "Màn hình cảm ứng thông minh 10.1 inch hỗ trợ công nghệ Always Current Technology (tự động cập nhật tính năng mới)"
   ],
   "published": true
 }
