@@ -1,12 +1,17 @@
 {
   "title": "RICOH MP3554",
   "image": "/assets/images/uploads/mp3554_pic_machine.jpg",
-  "price_label": "Liên hệ để có giá tốt nhất",
+  "price_label": "890.000 VNĐ/tháng",
   "cta_text": "Liên hệ",
   "category": "In trắng đen",
   "specs": [
-    "Dòng máy bền bỉ tiết kiệm, Photo- In mạng- Scan màu gửi đến Folder hoặc Email, tốc độ 35 trang/phút, đảo mặt tự động, nhiều khay giấy, khổ giấy Max A3.",
-    "Photocopy- In mạng- Scan màu gửi về Folder hoặc Email, tốc độ 35 bản/phút, khổ giấy Max A3, 2 mặt tự động, quản lý sử dụng theo user và pasword"
+    "Photo – In mạng – Scan màu",
+    "Tốc độ in/photo: 35 bản/phút",
+    "In/photo 2 mặt tự động",
+    "Khổ giấy Max A3",
+    "Độ phân giải bản in: đến 1200 x 1200 dpi",
+    "Scan đến Folder hoặc Email (type: PDF, TIF, JPG)",
+    "Quản lý sử dụng theo User- password"
   ],
   "published": true
 }
